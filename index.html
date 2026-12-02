@@ -1430,7 +1430,9 @@ window.addEventListener('afterprint', () => { if (rxAntesImprimir) rxAbrir(rxAnt
     intervaloSegundos: 60,
     intervaloOcultoSegundos: 300,
     escopos: ['User.Read', 'Files.Read.All'],
-    msalUrls: ['msal-browser.min.js', 'https://alcdn.msauth.net/browser/2.39.0/js/msal-browser.min.js']
+    // MSAL 2.39.0 oficial (@azure/msal-browser). O hash garante que o navegador só executa o arquivo esperado.
+    msalIntegridade: 'sha384-HtsDY8wVihpnviltxuJhKpX0ahqMUgvnzrXcW39KBNui4JooW+YJb1YxvQmNoFDZ',
+    msalUrls: ['msal-browser.min.js', 'https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.39.0/lib/msal-browser.min.js', 'https://unpkg.com/@azure/msal-browser@2.39.0/lib/msal-browser.min.js']
   }, window.RHON_CONFIG || {}, (window.RHON_TEST && window.RHON_TEST.config) || {});
   const GRAPH = (window.RHON_TEST && window.RHON_TEST.graphBase) || 'https://graph.microsoft.com/v1.0';
 
@@ -1465,7 +1467,7 @@ window.addEventListener('afterprint', () => { if (rxAntesImprimir) rxAbrir(rxAnt
 
   // ------------------------------------------------------------ autenticação
   let msalApp = null, conta = null;
-  const carregarScript = (src) => new Promise((ok, falha) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = falha; document.head.appendChild(s); });
+  const carregarScript = (src) => new Promise((ok, falha) => { const s = document.createElement('script'); s.src = src; if (CFG.msalIntegridade) { s.integrity = CFG.msalIntegridade; s.crossOrigin = 'anonymous'; } s.onload = ok; s.onerror = falha; document.head.appendChild(s); });
   const prepararMsal = async () => {
     if (window.RHON_TEST && window.RHON_TEST.token) return;
     if (!window.msal) {
